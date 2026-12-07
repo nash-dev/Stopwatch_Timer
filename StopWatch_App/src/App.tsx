@@ -1,23 +1,69 @@
-import 'bootstrap/dist/css/bootstrap.css';
+import { fetchWeatherApi } from "openmeteo";
 import { useEffect, useState } from 'react';
 import './App.css';
-
-function App() {
+//import './renderFunction';
+//Code outside the App() function executes once not everytime the screen updates
+//Variables created to store values of the current lat and long. Current not rendered from DOM or function App() return. Need to find solution for this 
+let renderLat=0;
+let renderLong=0;
+//Interface created to set properties of Coordinates in latitude and longitude
+interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
+//Meteo Weather APi code starts here.
+//Parameters are set here with latitude, longitude and hourly with a 2 minute gap  change. Refer to Meteo Weather Api documentation for further customization  
+async function getWeather(renderLat:number,renderLong:number){ 
+  const params = {
+	latitude: renderLat,
+	longitude: renderLong,
+	hourly: "temperature_2m",
+  };
+//Meteo API url to get results. Tested with postman to confirm results render according to inputs. 
+const url = "https://api.open-meteo.com/v1/forecast";
+//fetchWeatherApi from imports 
+const responses = await fetchWeatherApi(url, params);
+// Process first location. Add a for-loop for multiple locations or weather models
+const response = responses[0];
+// Attributes for timezone and location
+const utcOffsetSeconds = response.utcOffsetSeconds();
+//Store hourly into a variable so hourly weather values stored
+const hourly = response.hourly()!;
+// Note: The order of weather variables in the URL query and the indices below need to match!
+const weatherData = {
+	hourly: {
+		time: Array.from(
+			{ length: (Number(hourly.timeEnd()) - Number(hourly.time())) / hourly.interval() }, 
+			(_ , i) => new Date((Number(hourly.time()) + i * hourly.interval() + utcOffsetSeconds) * 1000)
+		),
+		temperature_2m: hourly.variables(0)!.valuesArray(),
+	},
+};
+return weatherData;
+}
+//App() function is the main container for your user interface.
+//Code inside the App function runs everytime the screen updates
+export function App() {
+  //Current state of counter set  in count and then setter in setCount
   const [count, setCount] = useState(0)
+  //Current state of seconds and set in setTotalSeconds 
   const [seconds, setTotalSeconds ] = useState(0)
+  //Current state isRunning and the setIsRunning set to false initially 
   const [isRunning, setIsRunning] = useState(false)
+  //Hours is set based on the seconds current state values with a Math function to output result based on seconds
   const hours = Math.max(0, Math.floor(seconds / 3600));
+  //Minutes is set based on the seconds current state values with a Math function to output result based on seconds
   const minutes = Math.max(0,Math.floor((seconds % 3600) / 60));
+  //Displays the seconds by storing in a variable secondsDisplays
   const secondsDisplay = Math.max(0, seconds % 60);
+  //Current state of lap in seconds stored in clickedLap, and then setClickedLap sets the value of laps
   const [clickedLap, setClickedLap] = useState<number | null>(null);
+  //Current state of lap stored in minutes with variable clickedLap, and then setClickedLap sets the value of minutes per laps
   const [clickLapMinute, setClickedLapMinute] = useState<number | null>(null);
+  //Current state of lap stored in Hours with variable clickLapHour, and then setClickedLapHour sets the value of minutes per laps
   const [clickLapHour, setClickedLapHour] = useState<number | null>(null);
-  
-  //const timer = useRef([hours,minutes,secondsDisplay]);
-  //const lap = [hours,minutes,seconds];
-  //const [save, SetLap] = useState(localStorage.getItem('secondsDisplay'));
-  //const [laps,setLap] = useState(String(sessionStorage.getItem("laps")||0));
-  //const [laps, setLaps] = useState('');
+  const [temperature, setTemperature] = useState<number | null>(null);
+  //Use effect used to setInterval to 1 second and increments from the 1 second and store in setTotalSeconds 
   useEffect(() => {
     let interval;
     if (isRunning==true) {
@@ -28,37 +74,88 @@ function App() {
     return () => clearInterval(interval!);
     },[isRunning]
   );
-  //const logLap = [];
+  //Handle the start of the time as sets to true
   const handleStart = () => {
     setIsRunning(true);
   };
+  //Handles the stop of the timer sets to false and then zeros the timer
   const handleStop = () => {
     setIsRunning(false);
     setTotalSeconds(0);
     hours != 0;
     minutes != 0;
-    setCount(0);  
+    setCount(0);
   };
+  //Pauses the timer and keep value of timer in same position
   const handlePause = () => {
     setIsRunning(false);
     //setIsPaused(true);
   }
+  //Resumes the timer to continue to iterate
   const handleResume = () => {
     handleStart();
   };
+  //Resets the timer to zero 
   const handleReset = () => {
     setIsRunning(false);
     setTotalSeconds(0);
-    //setMinutes(0);
-    //setHours(0);
     setCount(0);
   } 
+  //Creates a lap for the timer by incrementing by one
   const handleLap = () => {
     setCount((count) => count + 1);  
     setClickedLap(secondsDisplay);  
     setClickedLapMinute(minutes);
     setClickedLapHour(hours);
   }
+  // Sets coordinates in variable and uses state of the Coordinates Interface
+  const [coords, setCoords] = useState<Coordinates | null>(null);
+  //This line is not required though need for testing for updating current location
+  useEffect(() => {
+    setCoords;
+  });
+  //Gets the current location from the user via navigator.geolocation
+const getLocation = () => {
+    if (!navigator.geolocation) {
+      console.error("Geolocation is not supported.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position: GeolocationPosition) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        setCoords({ latitude, longitude });
+        console.error("");
+        setTemperature(null);
+
+        try {
+          const weatherData = await getWeather(latitude, longitude);
+
+          const firstTemp = weatherData.hourly.temperature_2m?.[0];
+
+          if (firstTemp !== undefined) {
+            setTemperature(firstTemp);
+          }
+        } catch (err) {
+          console.error("Unable to retrieve weather data.");
+        }
+      },
+      (err) => {
+        console.error(err.message);
+      }
+    );
+  };
+
+  // Clean function to clean the getlocation function 
+  useEffect(()=>{
+  getLocation();
+  }),[];
+  
+  //Store the current coordinates in a variable renderLat and renderLong
+  renderLat == coords?.latitude;
+  renderLong == coords?.longitude;
 
   return (
     <>
@@ -77,8 +174,13 @@ function App() {
             <button type="button" className='counter' onClick={handlePause}>Pause</button>
             <button type="button" className='counter' onClick={handleReset}>Reset</button>
             <button type="button" className='counter' onClick={handleStop}>Stop</button>
-          
-            <div className='circle'></div>
+            <button onClick={getLocation}>Get Current Location</button>
+            <p></p>
+            
+            <label id="latId" data-user-id="latId">{coords?.latitude}   Latitude</label>
+            <p></p>
+            <label id="longId">{coords?.longitude}   Longitude</label>
+          <div className='circle'></div>
           <div className='circle-inner'>
           <span>Timer is<br/> {hours}:{minutes}:{secondsDisplay}<br></br></span>
           </div>
@@ -87,19 +189,26 @@ function App() {
             {clickedLap !== null && clickedLap !==undefined && clickLapMinute !== null && clickLapMinute !==undefined&&
             clickLapHour !== null && clickLapHour!==undefined&&(
             <li>
-                <p></p>
+                <p>
+                  
+                </p>
                 <p></p>
                 <p></p>
                 <br></br>
                 <br></br>
                 <br></br>
-                <p>The Last Lap:{String(clickLapHour)} Hour/s :{String(clickLapMinute)} Minute/s :{String(clickedLap)} Second/s</p>
+                <p>Last Lap</p>
+                <p>{String(clickLapHour)} Hour/s :{String(clickLapMinute)} Minute/s :{String(clickedLap)} Second/s</p>
+                
                 
             </li>
             )}
           </ul>
+            <p>"Hourly data:"</p>
+          {temperature !== null && (
+              <p>First hourly forecast: {temperature}°C</p>
+            )}
 
-          
           </colgroup>
         </div>
         </div>
