@@ -182,7 +182,7 @@ const getLocation = () => {
             )}
 
             <label id="latId" data-user-id="latId">Latitude {coords?.latitude}   </label>
-           <>   </>     
+            <>   </>
             <label id="longId">{coords?.longitude}   Longitude</label>
             
           <div className='circle'></div>

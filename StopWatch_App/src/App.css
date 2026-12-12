@@ -17,7 +17,7 @@
   }
 }
 .circle-inner {
-  position: absolute;
+  position: relative;
   width: 150px;
   height: 150px;
   top: 120px;
@@ -45,7 +45,7 @@
   width: 150px;
   height: 150px;
   top: 119px;
-  left: 40%;
+  left: 30%;
   border-radius: 60%;
   background-color: var(--accent-bg);
   display: flex;
