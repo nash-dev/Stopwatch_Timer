@@ -175,6 +175,14 @@ const getLocation = () => {
             <button type="button" className='counter' onClick={handleReset}>Reset</button>
             <button type="button" className='counter' onClick={handleStop}>Stop</button>
             <button type="button" className='counter' onClick={getLocation}>Get Current Location</button>
+                            
+                            <br></br>
+                <br></br>
+                
+            <div className='circle'></div>
+          <div className='circle-inner'>
+          <span>Timer is<br/> {hours}:{minutes}:{secondsDisplay}<br></br></span>
+          </div>
             <p></p>
                 <p>"Current Temperature Hourly Update:"</p>
           {temperature !== null && (
@@ -184,11 +192,8 @@ const getLocation = () => {
             <label id="latId" data-user-id="latId">Latitude {coords?.latitude}   </label>
             <>   </>
             <label id="longId">{coords?.longitude}   Longitude</label>
-            
-          <div className='circle'></div>
-          <div className='circle-inner'>
-          <span>Timer is<br/> {hours}:{minutes}:{secondsDisplay}<br></br></span>
-          </div>
+            <br></br>
+          
           
           <ul>
             {clickedLap !== null && clickedLap !==undefined && clickLapMinute !== null && clickLapMinute !==undefined&&

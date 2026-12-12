@@ -20,7 +20,7 @@
   position: relative;
   width: 150px;
   height: 150px;
-  top: 120px;
+  top: 90px;
   left: 40%;
   border-radius: 60%;
   background-color: var(--accent-bg);
@@ -44,8 +44,8 @@
   position: absolute;
   width: 150px;
   height: 150px;
-  top: 119px;
-  left: 30%;
+  top: 125px;
+  left: 40%;
   border-radius: 60%;
   background-color: var(--accent-bg);
   display: flex;
