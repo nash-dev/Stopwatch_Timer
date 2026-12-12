@@ -168,18 +168,23 @@ const getLocation = () => {
     </header>
         <div className='counter'>
           <colgroup>
-          <button type="button" className='position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary' onClick={()=>{handleLap()}}>Lap Number {count}</button>
+          <button type="button" className='counter' onClick={()=>{handleLap()}}>Lap Number {count}</button>
             <button type="button" className='counter' onClick={handleStart}>Start</button>
             <button type="button" className='counter' onClick={handleResume}>Resume</button>
             <button type="button" className='counter' onClick={handlePause}>Pause</button>
             <button type="button" className='counter' onClick={handleReset}>Reset</button>
             <button type="button" className='counter' onClick={handleStop}>Stop</button>
-            <button onClick={getLocation}>Get Current Location</button>
+            <button type="button" className='counter' onClick={getLocation}>Get Current Location</button>
             <p></p>
-            
-            <label id="latId" data-user-id="latId">{coords?.latitude}   Latitude</label>
-            <p></p>
+                <p>"Current Temperature Hourly Update:"</p>
+          {temperature !== null && (
+              <p>Forecast Temperature: {Math.fround(temperature)}°C</p>
+            )}
+
+            <label id="latId" data-user-id="latId">Latitude {coords?.latitude}   </label>
+           <>   </>     
             <label id="longId">{coords?.longitude}   Longitude</label>
+            
           <div className='circle'></div>
           <div className='circle-inner'>
           <span>Timer is<br/> {hours}:{minutes}:{secondsDisplay}<br></br></span>
@@ -189,11 +194,13 @@ const getLocation = () => {
             {clickedLap !== null && clickedLap !==undefined && clickLapMinute !== null && clickLapMinute !==undefined&&
             clickLapHour !== null && clickLapHour!==undefined&&(
             <li>
-                <p>
-                  
-                </p>
                 <p></p>
                 <p></p>
+                <p></p>
+                <br></br>
+                <br></br>
+                <br></br>
+                <br></br>
                 <br></br>
                 <br></br>
                 <br></br>
@@ -204,11 +211,7 @@ const getLocation = () => {
             </li>
             )}
           </ul>
-            <p>"Hourly data:"</p>
-          {temperature !== null && (
-              <p>First hourly forecast: {temperature}°C</p>
-            )}
-
+        
           </colgroup>
         </div>
         </div>
