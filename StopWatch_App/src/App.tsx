@@ -183,6 +183,10 @@ const getLocation = () => {
           <div className='circle-inner'>
           <span>Timer is<br/> {hours}:{minutes}:{secondsDisplay}<br></br></span>
           </div>
+          <br></br>
+          <br></br>
+          <br></br>
+          
             <p></p>
                 <p>"Current Temperature Hourly Update:"</p>
           {temperature !== null && (
