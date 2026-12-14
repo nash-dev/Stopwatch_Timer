@@ -6,6 +6,8 @@ import './App.css';
 //Variables created to store values of the current lat and long. Current not rendered from DOM or function App() return. Need to find solution for this 
 let renderLat=0;
 let renderLong=0;
+
+
 //Interface created to set properties of Coordinates in latitude and longitude
 interface Coordinates {
   latitude: number;
@@ -19,6 +21,10 @@ async function getWeather(renderLat:number,renderLong:number){
 	longitude: renderLong,
 	hourly: "temperature_2m",
   };
+  /*
+  const delay=(url:string,t:number)=>{
+    return new Promise(resolve => setTimeout(resolve, t))
+  }*/
 //Meteo API url to get results. Tested with postman to confirm results render according to inputs. 
 const url = "https://api.open-meteo.com/v1/forecast";
 //fetchWeatherApi from imports 
@@ -114,8 +120,23 @@ export function App() {
   useEffect(() => {
     setCoords;
   });
-  //Gets the current location from the user via navigator.geolocation
-const getLocation = () => {
+  //delay function to delay the async call
+/*
+ useEffect(() => {
+
+      let interval2 = 0;
+    if(temperature != null)
+      interval2 = setInterval(() =>{
+    setTemperature((p) => p);
+    },1000);
+      return () => clearInterval(interval2!);
+    },[temperature]
+  );
+  */
+
+
+  //Gets the current location from the user via navigator.geolocation and setTemperature from meteo api
+  const getLocation = () => {
     if (!navigator.geolocation) {
       console.error("Geolocation is not supported.");
       return;
@@ -125,16 +146,12 @@ const getLocation = () => {
       async (position: GeolocationPosition) => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
-
         setCoords({ latitude, longitude });
         console.error("");
         setTemperature(null);
-
         try {
           const weatherData = await getWeather(latitude, longitude);
-
           const firstTemp = weatherData.hourly.temperature_2m?.[0];
-
           if (firstTemp !== undefined) {
             setTemperature(firstTemp);
           }
@@ -147,7 +164,6 @@ const getLocation = () => {
       }
     );
   };
-
   // Clean function to clean the getlocation function 
   useEffect(()=>{
   getLocation();
@@ -157,6 +173,16 @@ const getLocation = () => {
   renderLat == coords?.latitude;
   renderLong == coords?.longitude;
 
+
+  const [stableTemperature, setTemperatureStable] = useState<number | null>(null);
+  const onClickButtonforStableTemperature = () => {
+    if(temperature!==0){
+      setTemperatureStable(temperature);
+    }
+    else{
+      setTemperatureStable(0);
+    }
+  }
   return (
     <>
       <section id="center">
@@ -175,6 +201,7 @@ const getLocation = () => {
             <button type="button" className='counter' onClick={handleReset}>Reset</button>
             <button type="button" className='counter' onClick={handleStop}>Stop</button>
             <button type="button" className='counter' onClick={getLocation}>Get Current Location</button>
+            <button type="button" className='counter' onClick={onClickButtonforStableTemperature}>Get Temperature</button>
                             
                             <br></br>
                 <br></br>
@@ -187,18 +214,22 @@ const getLocation = () => {
           <br></br>
           <br></br>
           
-            <p></p>
-                <p>"Current Temperature Hourly Update:"</p>
-          {temperature !== null && (
-              <p>Forecast Temperature: {Math.fround(temperature)}°C</p>
-            )}
+ 
 
             <label id="latId" data-user-id="latId">Latitude {coords?.latitude}   </label>
             <>   </>
             <label id="longId">{coords?.longitude}   Longitude</label>
             <br></br>
+                          <p>"Current Temperature Hourly Update:"</p>
+          {stableTemperature !== null && (
+              <p>Forecast Temperature: {Math.fround(stableTemperature)}°C</p>
+            )}
           
-          
+
+
+          {temperature !== null && (
+              <p hidden={true}>Forecast Temperature: {Math.fround(temperature)}°C</p>
+            )}
           <ul>
             {clickedLap !== null && clickedLap !==undefined && clickLapMinute !== null && clickLapMinute !==undefined&&
             clickLapHour !== null && clickLapHour!==undefined&&(
