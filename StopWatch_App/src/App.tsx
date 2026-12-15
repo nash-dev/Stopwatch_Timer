@@ -174,7 +174,7 @@ export function App() {
   renderLong == coords?.longitude;
 
 
-  const [stableTemperature, setTemperatureStable] = useState<number | null>(null);
+  const [stableTemperature, setTemperatureStable] = useState<number| null>(null);
   const onClickButtonforStableTemperature = () => {
     if(temperature!==0){
       setTemperatureStable(temperature);
@@ -222,7 +222,7 @@ export function App() {
             <br></br>
                           <p>"Current Temperature Hourly Update:"</p>
           {stableTemperature !== null && (
-              <p>Forecast Temperature: {Math.fround(stableTemperature)}°C</p>
+              <p>Forecast Temperature: {Math.round(stableTemperature *100)/100}°C</p>
             )}
           
 
